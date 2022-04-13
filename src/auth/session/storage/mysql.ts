@@ -31,8 +31,8 @@ export class MySQLSessionStorage implements SessionStorage {
     );
   }
 
+  public readonly ready: Promise<void>;
   private options: MySQLSessionStorageOptions;
-  private ready: Promise<void>;
   private connection: mysql.Connection;
 
   constructor(
@@ -52,7 +52,7 @@ export class MySQLSessionStorage implements SessionStorage {
         this.options.sessionTableName,
       )}
     `;
-    const [rows] = await this.connection.query(query);
+    const [rows] = await this.query(query);
     return Array.isArray(rows) && rows.length === 1;
   }
 
@@ -69,7 +69,7 @@ export class MySQLSessionStorage implements SessionStorage {
       .map(([_key, value]) => stringifyForSQL(value))
       .join(', ')});
     `;
-    await this.connection.query(query);
+    await this.query(query);
     return true;
   }
 
@@ -79,7 +79,7 @@ export class MySQLSessionStorage implements SessionStorage {
       SELECT * FROM ${this.options.sessionTableName}
       WHERE id = ${JSON.stringify(id)};
     `;
-    const [rows] = await this.connection.query(query);
+    const [rows] = await this.query(query);
     if (!Array.isArray(rows) || rows?.length !== 1) return undefined;
     const rawResult = rows[0] as any;
 
@@ -91,7 +91,7 @@ export class MySQLSessionStorage implements SessionStorage {
     );
     if (rawResult.onlineAccessInfo) {
       result.onlineAccessInfo = JSON.parse(
-        result.onlineAccessInfo as any,
+        rawResult.onlineAccessInfo as any,
       ) as any;
     }
     if (rawResult.expires) result.expires = new Date(rawResult.expires);
@@ -107,7 +107,7 @@ export class MySQLSessionStorage implements SessionStorage {
       DELETE FROM ${this.options.sessionTableName}
       WHERE id = ${JSON.stringify(id)};
     `;
-    await this.connection.query(query);
+    await this.query(query);
     return true;
   }
 
@@ -137,8 +137,12 @@ export class MySQLSessionStorage implements SessionStorage {
           onlineAccessInfo varchar(4096)
         )
       `;
-      await this.connection.query(query);
+      await this.query(query);
     }
+  }
+
+  private query(sql: string): Promise<any> {
+    return this.connection.query(sql);
   }
 }
 

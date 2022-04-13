@@ -1,10 +1,12 @@
 import * as child_process from 'child_process';
 import {promisify} from 'util';
 
+import mysql2 from 'mysql2/promise';
+
 import {MySQLSessionStorage} from '../mysql';
 
 import {batteryOfTests} from './battery-of-tests';
-import {pollTCPSocketForAResponse} from './utils';
+import {poll} from './utils';
 
 const exec = promisify(child_process.exec);
 
@@ -23,15 +25,23 @@ describe('MySQLSessionStorage', () => {
     );
     containerId = runCommand.stdout.trim();
 
-    await pollTCPSocketForAResponse(3306, '127.0.0.1', {
-      interval: 500,
-      timeout: 20000,
-    });
+    await poll(
+      async () => {
+        try {
+          const connection = await mysql2.createConnection(dbURL.toString());
+          connection.destroy();
+        } catch {
+          return false;
+        }
+        return true;
+      },
+      {interval: 500, timeout: 20000},
+    );
     storage = new MySQLSessionStorage(dbURL, {createDBWhenMissing: true});
   });
 
   afterAll(async () => {
-    console.log('KILLING');
+    await storage.disconnect();
     await exec(`docker rm -f ${containerId}`);
   });
 
