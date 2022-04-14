@@ -29,7 +29,7 @@ describe('MySQLSessionStorage', () => {
       async () => {
         try {
           const connection = await mysql2.createConnection(dbURL.toString());
-          connection.destroy();
+          await connection.end();
         } catch {
           return false;
         }
