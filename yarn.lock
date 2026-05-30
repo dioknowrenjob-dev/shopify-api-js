@@ -2935,10 +2935,10 @@
     pkg-dir "^5.0.0"
     pluralize "^8.0.0"
 
-"@shopify/graphql-codegen@^0.0.1":
-  version "0.0.1"
-  resolved "https://registry.yarnpkg.com/@shopify/graphql-codegen/-/graphql-codegen-0.0.1.tgz#5d1633d148db7fb091b51af50087b55cca8a6ff1"
-  integrity sha512-A6LwdihfS0DzfiwwFcSC4CSG5laTwEyVySqYlf1uvo2G9fuxb79FjhmO6WY0kP3P1/Ktg/w3H1w6muzOv2n3qA==
+"@shopify/graphql-codegen@^0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@shopify/graphql-codegen/-/graphql-codegen-0.1.0.tgz#1fc2f02833d31bce9563b95878655aa6fe91d3e1"
+  integrity sha512-G3sSesLj7Czt/J2Bj+XlQ8u4pkfQEt32hsjoS3UGZlf1eAiVw0aBBddp+NI5HqBAi0gM/f7GLRAhG3kktPhZmA==
   dependencies:
     "@graphql-codegen/add" "^5.0.1"
     "@graphql-codegen/typescript" "^4.0.2"
